@@ -37,9 +37,9 @@ timeout 60 "$CVM" "$OUT/foo_lib.bc" --externs "$SRC/foo_lib.ext" --lib "$OUT/lib
     >"$OUT/c.out" 2>"$OUT/c.err"; rc=$?
 timeout 60 "$J8RUN" "$OUT/foo_lib.bc" --externs "$SRC/foo_lib.ext" --lib "$OUT/libfoo_lib.so" \
     >"$OUT/j.full" 2>"$OUT/j.err"; rj=$?
-tail -n +2 "$OUT/j.full" | grep -v 'registered extern' >"$OUT/j.out"
+tail -n +2 "$OUT/j.full" >"$OUT/j.out"
 
-expect=$'4\n2'
+expect='42'
 if [ $rc -eq 0 ] && [ $rj -eq 0 ] && [ "$(cat "$OUT/c.out")" = "$expect" ] && cmp -s "$OUT/c.out" "$OUT/j.out"; then
     echo "===== --lib / --externs 对拍：1 通过 / 0 失败（输出 42，与 j8run 一致） ====="
     exit 0

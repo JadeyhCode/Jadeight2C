@@ -81,11 +81,11 @@ TD 一律 TRAP）、`CVT` 的 `long double` 中间值、`COUT` 的 `%g` 格式�
 
 | 项目 | 命令 | 结果 |
 |---|---|---|
-| ISA 零漂移 | `build/isa_dump` | **5240 项检查，0 项不一致**（opcode 71 项、TD/名称/长度全 256×、编码器长度 70 条、模块格式交叉序列化） |
+| ISA 零漂移 | `build/isa_dump` | **5239 项检查，0 项不一致**（opcode 71 项、TD/名称/长度全 256×、编码器长度 70 条、模块格式交叉序列化） |
 | 自测 | `build/jadeightc --selftest` | **37 项，失败 0** = C++ 43 项中除 JIT 外 17 项 + 新增异常语义 20 项 |
-| 回归（`JadeightCompiler/tests/*.j8` × `-O0/-O2`） | `tools/run_regression.sh` | **92/92 与 `.expected` 逐字节一致** |
-| 与 C++ `j8run` 对拍 | `tools/run_regression.sh` | **92/92 输出 + 退出码一致** |
-| `--externs` 路径 | `tools/run_regression.sh` | **92/92**（含 `t10_atomic --threads 4`，manifest 由 `j8c -emit-externs` 生成） |
+| 回归（`JadeightCompiler/tests/*.j8` × `-O0/-O2`） | `tools/run_regression.sh` | **96/96 与 `.expected` 逐字节一致** |
+| 与 C++ `j8run` 对拍 | `tools/run_regression.sh` | **96/96 输出 + 退出码一致** |
+| `--externs` 路径 | `tools/run_regression.sh` | **96/96**（含 `t10_atomic --threads 4`，manifest 由 `j8c -emit-externs` 生成） |
 | 手写 `.jasm` 对拍 | `tools/run_jasm_exceptions.sh` | **9/9**（捕获 / 未捕获 THROW / 未捕获除零 / 跨函数展开 / JMP_IND / 未注册 EXTERN_CALL、DL_CALL / DL_REG+DL_CALL） |
 | 差分测试 | `build/difftest build/jadeightc ../JadeightCompiler/build/j8run 500 <seed>` | 4 个种子共 **2000 个随机程序，0 处不一致**（stdout/stderr/退出码） |
 | `--lib` 路径 | `tools/run_lib_test.sh` | **1/1**（共享库 extern `foo_lib(41)=42`，与 `j8run` 一致） |
@@ -100,8 +100,9 @@ TD 一律 TRAP）、`CVT` 的 `long double` 中间值、`COUT` 的 `%g` 格式�
 3. **JIT**：三条 JIT 指令不支持（见上）；`--jit` 开关不提供。
 4. `std::atomic_ref` → C11 `__atomic_*`（seq_cst），`std::vector` → 可增长数组，`std::thread` → `pthread`；
    这些实现细节不改变可观察行为。
-5. ~~`dl_reg` 签名串指针问题~~（**已修复，2026-12**）：两个 VM 的 `DL_REG` 原先把 `sigOff` 槽的
-   **地址**当成字符串，现改为先 `loadRaw` 取槽内指针；编译器把输出槽改到新作用域 `base+16`。
+5. ~~`dl_reg` 内建签名串问题~~（**已修复，2026-12**）：ISA 约定 `DL_REG` 的 `sigOff` 直接指向帧内
+   签名字节（手写 `.jasm` 夹具如此）。j8c 的 `dl_reg` 内建原先把字符串指针压进槽再传槽偏移，
+   两个 VM 都读到非字符串 → `idx=-1`。现由编译器把签名字节内联压进调用作用域并传其偏移（VM 语义不变）；
    `t51_dl_reg` 在 `j8run` 解释器/JIT 与 `jadeightc` 均通过。
 
 ## 对照的参考版本

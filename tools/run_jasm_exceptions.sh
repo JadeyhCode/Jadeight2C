@@ -46,10 +46,11 @@ for src in "$FIX"/*.jasm; do
     if [ -f "$FIX/$base.ext" ]; then ext_args=(--externs "$FIX/$base.ext"); fi
     timeout 60 "$CVM" "$bc" "${ext_args[@]}" >"$TMP/c.out" 2>"$TMP/c.err"; rc=$?
     timeout 60 "$J8RUN" "$bc" "${ext_args[@]}" >"$TMP/j.full" 2>"$TMP/j.err"; rj=$?
-    # 去 banner 与 "registered extern" 行（C++ 打 stdout，C 版打 stderr）
-    tail -n +2 "$TMP/j.full" | grep -v 'registered extern' >"$TMP/j.out"
-    norm_err "$TMP/c.err" | grep -v 'registered extern' >"$TMP/c.err.n"
-    norm_err "$TMP/j.err" | grep -v 'registered extern' >"$TMP/j.err.n"
+    # 去 banner；stdout 不再用 grep（grep 会改变无结尾换行的最后一行）；
+    # stderr 里两边的 extern 注册诊断措辞不同（C 版 registered extern[i]，j8run extern[i]），都过滤掉
+    tail -n +2 "$TMP/j.full" >"$TMP/j.out"
+    norm_err "$TMP/c.err" | grep -v 'extern\[' >"$TMP/c.err.n"
+    norm_err "$TMP/j.err" | grep -v 'extern\[' >"$TMP/j.err.n"
     if [ $rc -eq $rj ] && cmp -s "$TMP/c.out" "$TMP/j.out" && cmp -s "$TMP/c.err.n" "$TMP/j.err.n"; then
         pass=$((pass + 1))
         printf '  PASS %-24s rc=%d stdout=%d bytes stderr=%d bytes\n' "$base" "$rc" \

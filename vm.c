@@ -1271,8 +1271,7 @@ void execute(Thread* t) {
         const uint32_t sigOff = (uint32_t)loadRaw(p + 5, 4);
         const uint32_t outOff = (uint32_t)loadRaw(p + 9, 4);
         void* fn = (void*)(uintptr_t)loadRaw(SLOT(fnOff), 8);
-        const char* sig = (const char*)(uintptr_t)loadRaw(SLOT(sigOff), 8);
-        const int32_t idx = dlRegister(fn, sig);
+        const int32_t idx = dlRegister(fn, (const char*)SLOT(sigOff));
         storeRaw(SLOT(outOff), (uint64_t)(int64_t)idx, 8);
         NEXT(13);
     }
