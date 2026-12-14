@@ -1,0 +1,8 @@
+; exc_extern_uncaught.jasm —— 未注册 EXTERN_CALL 未捕获：消息文本必须与 C++ 版一致
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 64
+  EXTERN_CALL 200 0 8
+  HALT

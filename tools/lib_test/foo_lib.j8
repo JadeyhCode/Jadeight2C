@@ -1,0 +1,6 @@
+// foo_lib.j8 —— --lib 路径：extern 来自运行时 dlopen 的共享库
+extern i32 foo_lib(i32 x);
+
+void main() {
+    print(foo_lib(41)); // 42（print 逐位输出）
+}

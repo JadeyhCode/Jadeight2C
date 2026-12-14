@@ -1,0 +1,19 @@
+; exc_uncaught.jasm —— 未捕获 THROW：stderr 打消息，退出码 3（进程退出码 1）
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 64
+  THROW Lmsg
+  HALT
+
+Lmsg:
+  .BYTE 117
+  .BYTE 110
+  .BYTE 99
+  .BYTE 97
+  .BYTE 117
+  .BYTE 103
+  .BYTE 104
+  .BYTE 116
+  .BYTE 0

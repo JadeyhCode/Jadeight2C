@@ -1,0 +1,25 @@
+; exc_extern_caught.jasm —— 未注册的 EXTERN_CALL / DL_CALL 抛异常，可被 catch
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 256
+
+  TRY_BEGIN Lextern_catch
+  EXTERN_CALL 200 0 8
+  HALT
+Lextern_catch:
+  MOVI u64 R0, 666
+  PUSH_REG u64 R0
+  COUT u64
+
+  TRY_BEGIN Ldl_catch
+  MOVI u64 R1, 201
+  STORE u64 R1, 0, 16
+  DL_CALL 16 24 32
+  HALT
+Ldl_catch:
+  MOVI u64 R2, 777
+  PUSH_REG u64 R2
+  COUT u64
+  HALT

@@ -1,0 +1,19 @@
+; exc_jmpind.jasm —— FUNC_ADDR + JMP_IND（弹绝对地址跳转，落点重算函数基址）
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 256
+  FUNC_ADDR target
+  JMP_IND
+  MOVI u64 R0, 111
+  PUSH_REG u64 R0
+  COUT u64
+  HALT
+
+.FUNC target 0 0
+  STACK_INIT 4096 64
+  MOVI u64 R0, 222
+  PUSH_REG u64 R0
+  COUT u64
+  HALT

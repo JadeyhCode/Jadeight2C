@@ -1,0 +1,33 @@
+; exc_crossfn.jasm —— 跨函数展开：被调函数 THROW，调用者 catch（应打印 555）
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 256
+  TRY_BEGIN Lcatch
+  MOVI u64 R0, 0
+  STORE u64 R0, 0, 0
+  CALL thrower, 0, 8
+  MOVI u64 R1, 444
+  PUSH_REG u64 R1
+  COUT u64
+  JMP Lend
+Lcatch:
+  MOVI u64 R2, 555
+  PUSH_REG u64 R2
+  COUT u64
+Lend:
+  HALT
+
+.FUNC thrower 8 0
+  STACK_INIT 512 16
+  STACK_ALLOC 64
+  THROW Lmsg
+
+Lmsg:
+  .BYTE 99
+  .BYTE 114
+  .BYTE 111
+  .BYTE 115
+  .BYTE 115
+  .BYTE 0

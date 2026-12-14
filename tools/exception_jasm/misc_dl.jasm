@@ -1,0 +1,73 @@
+; misc_dl.jasm —— EXTERN_CALL(dlsym) + DL_REG + DL_CALL 端到端
+; 用 RTLD_DEFAULT(0) 找 libc 的 abs，运行时注册 ffi 签名 "i32(i32)"，再调用。
+; 字符串全部建在栈槽里（不依赖码流地址），结果确定：abs(-5)=5, abs(7)=7
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 8192 64
+  STACK_ALLOC 512
+
+  ; --- 栈上构造 "abs\0" @ 80..83 ---
+  MOVI u8 R5, 97
+  STORE u8 R5, 0, 80
+  MOVI u8 R5, 98
+  STORE u8 R5, 0, 81
+  MOVI u8 R5, 115
+  STORE u8 R5, 0, 82
+  MOVI u8 R5, 0
+  STORE u8 R5, 0, 83
+
+  ; --- dlsym(RTLD_DEFAULT, "abs") ---
+  MOVI u64 R0, 0
+  STORE u64 R0, 0, 0
+  LEA 0 80
+  POP_REG u64 R2
+  STORE u64 R2, 0, 8
+  EXTERN_CALL 0 0 16
+  LOAD u64 R4, 0, 16
+  STORE u64 R4, 0, 24
+
+  ; --- 栈上构造签名 "i32(i32)\0" @ 96..104 ---
+  MOVI u8 R5, 105
+  STORE u8 R5, 0, 96
+  MOVI u8 R5, 51
+  STORE u8 R5, 0, 97
+  MOVI u8 R5, 50
+  STORE u8 R5, 0, 98
+  MOVI u8 R5, 40
+  STORE u8 R5, 0, 99
+  MOVI u8 R5, 105
+  STORE u8 R5, 0, 100
+  MOVI u8 R5, 51
+  STORE u8 R5, 0, 101
+  MOVI u8 R5, 50
+  STORE u8 R5, 0, 102
+  MOVI u8 R5, 41
+  STORE u8 R5, 0, 103
+  MOVI u8 R5, 0
+  STORE u8 R5, 0, 104
+
+  ; --- DL_REG(fn@24, sig@96, out@48) ---
+  DL_REG 24 96 48
+
+  ; --- DL_CALL(idx@48, argBase=56, ret=64)：abs(-5) ---
+  MOVI i32 R6, 0
+  MOVI i32 R7, 5
+  PUSH_REG i32 R6
+  PUSH_REG i32 R7
+  SUB i32
+  POP_REG i32 R6
+  STORE i32 R6, 0, 56
+  DL_CALL 48 56 64
+  LOAD i32 R8, 0, 64
+  PUSH_REG i32 R8
+  COUT i32
+
+  ; --- abs(7) ---
+  MOVI i32 R6, 7
+  STORE i32 R6, 0, 56
+  DL_CALL 48 56 64
+  LOAD i32 R8, 0, 64
+  PUSH_REG i32 R8
+  COUT i32
+  HALT

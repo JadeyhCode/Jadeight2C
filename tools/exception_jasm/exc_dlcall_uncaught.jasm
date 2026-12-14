@@ -1,0 +1,10 @@
+; exc_dlcall_uncaught.jasm —— 未注册 DL_CALL 未捕获：消息文本必须与 C++ 版一致
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 64
+  MOVI u64 R0, 201
+  STORE u64 R0, 0, 0
+  DL_CALL 0 8 16
+  HALT

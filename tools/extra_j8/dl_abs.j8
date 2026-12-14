@@ -1,0 +1,15 @@
+// dl_abs.j8 —— 外部函数（EXTERN_CALL/libffi）+ dl_reg / dl_call 端到端
+// dlopen("libc.so.6") → dlsym("abs") → dl_reg("i32(i32)") → dl_call ×4
+// 期望输出：5 / 7 / 0 / 12345（全部确定，可与 C++ j8run 逐字节对拍）
+extern ptr dlopen(ptr path, i32 mode);
+extern ptr dlsym(ptr handle, ptr name);
+
+void main() {
+    ptr h = dlopen("libc.so.6", 2);
+    ptr f = dlsym(h, "abs");
+    u32 idx = dl_reg(f, "i32(i32)");
+    print(dl_call(idx, "i32(i32)", 0 - 5));
+    print(dl_call(idx, "i32(i32)", 7));
+    print(dl_call(idx, "i32(i32)", 0));
+    print(dl_call(idx, "i32(i32)", 0 - 12345));
+}

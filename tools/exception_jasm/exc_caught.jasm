@@ -1,0 +1,53 @@
+; exc_caught.jasm —— 捕获语义：整数除零被 catch；THROW 被 catch；TRY_END 正常路径
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 256
+
+  ; --- 1) 整数除零 → 跳到 Ldiv_catch（应打印 111）---
+  TRY_BEGIN Ldiv_catch
+  PUSH_IMM u64 7
+  PUSH_IMM u64 0
+  DIV u64
+  POP_REG u64 R0
+  PUSH_REG u64 R0
+  COUT u64
+  TRY_END
+  JMP Lafter_div
+Ldiv_catch:
+  MOVI u64 R0, 111
+  PUSH_REG u64 R0
+  COUT u64
+Lafter_div:
+
+  ; --- 2) THROW → 跳到 Lthrow_catch（应打印 222）---
+  TRY_BEGIN Lthrow_catch
+  THROW Lboom
+  JMP Lafter_throw
+Lthrow_catch:
+  MOVI u64 R1, 222
+  PUSH_REG u64 R1
+  COUT u64
+Lafter_throw:
+
+  ; --- 3) TRY_END 正常路径：不跳转（应打印 333，999 不出现）---
+  TRY_BEGIN Lnever
+  MOVI u64 R2, 333
+  PUSH_REG u64 R2
+  COUT u64
+  TRY_END
+  JMP Lend
+Lnever:
+  MOVI u64 R3, 999
+  PUSH_REG u64 R3
+  COUT u64
+Lend:
+  HALT
+
+Lboom:
+  .BYTE 98
+  .BYTE 111
+  .BYTE 111
+  .BYTE 109
+  .BYTE 0

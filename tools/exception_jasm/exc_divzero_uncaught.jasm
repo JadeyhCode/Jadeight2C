@@ -1,0 +1,10 @@
+; exc_divzero_uncaught.jasm —— 未捕获整数除零：stderr 打消息
+.ENTRY main
+
+.FUNC main 0 0
+  STACK_INIT 4096 64
+  STACK_ALLOC 64
+  PUSH_IMM u64 1
+  PUSH_IMM u64 0
+  DIV u64
+  HALT
